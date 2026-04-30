@@ -1,0 +1,14 @@
+# Vela users configuration
+# Generate password hashes with: python -c "from vela.auth import hash_password; print(hash_password('yourpassword'))"
+users:
+  - username: admin
+    password_hash: "$2b$12$LJ3m4ys3Lg3DO.gNOKQx5O2bYJlVe9Dxj8FWXO8jK8vC4RA0eDJa"  # admin123
+    tenant_id: default
+    roles:
+      - admin
+      - user
+  - username: demo
+    password_hash: "$2b$12$LJ3m4ys3Lg3DO.gNOKQx5O2bYJlVe9Dxj8FWXO8jK8vC4RA0eDJa"  # admin123
+    tenant_id: demo_tenant
+    roles:
+      - user

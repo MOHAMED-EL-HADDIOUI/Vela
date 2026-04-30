@@ -6,13 +6,13 @@ from typing import List
 
 from markitdown import MarkItDown, StreamInfo
 
-from nyrag.config import Config
-from nyrag.crawly import crawl_web
-from nyrag.deploy import deploy_app_package
-from nyrag.feed import VespaFeeder
-from nyrag.logger import logger
-from nyrag.schema import VespaSchema
-from nyrag.utils import resolve_vespa_port
+from vela.config import Config
+from vela.crawly import crawl_web
+from vela.deploy import deploy_app_package
+from vela.feed import VespaFeeder
+from vela.logger import logger
+from vela.schema import VespaSchema
+from vela.utils import resolve_vespa_port
 
 
 def load_processed_locations(jsonl_file: Path) -> set:
@@ -81,20 +81,21 @@ def save_to_jsonl(
     logger.debug(f"Saved to {file_path}")
 
 
-def process_from_config(config: Config, resume: bool = False):
+def process_from_config(config: Config, resume: bool = False, incremental: bool = False):
     """
     Process based on configuration file.
 
     Args:
         config: Configuration object
         resume: If True, skip already processed URLs/files
+        incremental: If True, use content hashing to skip unchanged content
     """
     output_dir = config.get_output_path()
 
     # Check if project already exists
     existing_file = output_dir / "data.jsonl"
 
-    if existing_file.exists() and not resume:
+    if existing_file.exists() and not resume and not incremental:
         logger.error(f"Project '{config.name}' already exists at {output_dir}")
         logger.error(f"Found existing data file: {existing_file}")
         logger.error(
@@ -109,9 +110,9 @@ def process_from_config(config: Config, resume: bool = False):
 
     # Step 2: Process data based on mode
     if config.is_web_mode():
-        _process_web(config, output_dir, resume=resume)
+        _process_web(config, output_dir, resume=resume, incremental=incremental)
     elif config.is_docs_mode():
-        _process_documents(config, output_dir, resume=resume)
+        _process_documents(config, output_dir, resume=resume, incremental=incremental)
     else:
         raise ValueError(f"Unknown mode: {config.mode}")
 
@@ -140,14 +141,14 @@ def _create_schema(config: Config):
     app_package.to_files(str(app_path))
     logger.success(f"Schema saved to {app_path}")
 
-    deploy_enabled = os.getenv("NYRAG_VESPA_DEPLOY", "1").lower() not in (
+    deploy_enabled = os.getenv("VELA_VESPA_DEPLOY", "1").lower() not in (
         "0",
         "false",
         "no",
         "off",
     )
     if not deploy_enabled:
-        logger.warning("NYRAG_VESPA_DEPLOY disabled; skipping Vespa application deploy")
+        logger.warning("VELA_VESPA_DEPLOY disabled; skipping Vespa application deploy")
         return
 
     deployed = deploy_app_package(app_path, app_package=app_package)
@@ -156,7 +157,7 @@ def _create_schema(config: Config):
         raise SystemExit(1)
 
 
-def _process_web(config: Config, output_dir: Path, resume: bool = False):
+def _process_web(config: Config, output_dir: Path, resume: bool = False, incremental: bool = False):
     """
     Process web URLs: crawl and convert to markdown.
 
@@ -164,6 +165,7 @@ def _process_web(config: Config, output_dir: Path, resume: bool = False):
         config: Configuration object
         output_dir: Directory to save output
         resume: If True, skip already crawled URLs
+        incremental: If True, use content hashing to skip unchanged content
     """
 
     urls = [config.start_loc]
@@ -212,6 +214,7 @@ def _process_web(config: Config, output_dir: Path, resume: bool = False):
             resume=resume,
             processed_urls=processed_urls,
             feeder_callback=feeder_callback,
+            incremental=incremental,
         )
         logger.success("Web crawling completed")
     except Exception as e:
@@ -219,7 +222,7 @@ def _process_web(config: Config, output_dir: Path, resume: bool = False):
         raise
 
 
-def _process_documents(config: Config, output_dir: Path, resume: bool = False):
+def _process_documents(config: Config, output_dir: Path, resume: bool = False, incremental: bool = False):
     """
     Process documents: convert to markdown.
 
@@ -227,6 +230,7 @@ def _process_documents(config: Config, output_dir: Path, resume: bool = False):
         config: Configuration object
         output_dir: Directory to save output
         resume: If True, skip already processed files
+        incremental: If True, use content hashing to skip unchanged content
     """
     start_loc = Path(config.start_loc)
     exclude_patterns = config.exclude or []

@@ -1,8 +1,8 @@
-__version__ = "0.0.7"
+__version__ = "0.2.0"
 
 import logging
 
-from nyrag.logger import get_logger, logger, set_log_level
+from vela.logger import get_logger, logger, set_log_level
 
 
 logging.getLogger("scrapy").propagate = False

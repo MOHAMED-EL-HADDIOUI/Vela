@@ -4,11 +4,11 @@ from typing import Any, Dict, List
 from sentence_transformers import SentenceTransformer
 from vespa.io import VespaResponse
 
-from nyrag.config import Config
-from nyrag.deploy import deploy_app_package
-from nyrag.logger import logger
-from nyrag.schema import VespaSchema
-from nyrag.utils import DEFAULT_EMBEDDING_MODEL, chunks, get_vespa_tls_config, make_vespa_client
+from vela.config import Config
+from vela.deploy import deploy_app_package
+from vela.logger import logger
+from vela.schema import VespaSchema
+from vela.utils import DEFAULT_EMBEDDING_MODEL, chunks, get_vespa_tls_config, make_vespa_client
 
 
 DEFAULT_HOST = "http://localhost"
@@ -156,7 +156,7 @@ class VespaFeeder:
         return tensor
 
     def _make_id(self, loc: str) -> str:
-        base = loc if loc else f"nyrag-{uuid.uuid4()}"
+        base = loc if loc else f"vela-{uuid.uuid4()}"
         return str(uuid.uuid5(uuid.NAMESPACE_URL, base))
 
     def _is_success(self, response: VespaResponse) -> bool:

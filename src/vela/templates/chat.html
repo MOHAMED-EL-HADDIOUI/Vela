@@ -1,86 +1,278 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NyRAG</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <title>Vela — Navigate your knowledge</title>
+  <meta name="description" content="Vela: AI-powered knowledge search and chat with source citations." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="/static/chat.css" />
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="manifest" href="/static/manifest.json" />
+  <meta name="theme-color" content="#07070F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vela" />
 </head>
 
 <body>
-  <div class="app-container">
-    <header class="app-header">
-      <div class="logo">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-        </svg>
-        <h1>NyRAG</h1>
-      </div>
-      <p class="hint">Ask a question to retrieve context-aware answers.</p>
-      <div id="corpus-stats" class="corpus-stats" aria-live="polite"></div>
-      <button id="settings-btn" class="settings-btn" aria-label="Settings">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path
-            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
-          </path>
-        </svg>
-      </button>
-    </header>
+  <div class="app" id="app">
 
-    <main id="chat" class="chat-area" aria-live="polite">
-      <!-- Messages will appear here -->
-      <div class="welcome-message">
-        <h2>How can I help you today?</h2>
-        <p style="margin-top: 8px; font-size: 14px; opacity: 0.6;">I can help you find information from your documents.
-        </p>
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon">
+            <!-- Compass / Navigation star icon -->
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.95)" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+            </svg>
+          </div>
+          <h2>Vela</h2>
+        </div>
+        <button class="new-chat-btn" id="new-chat-btn" aria-label="New conversation">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          New
+        </button>
       </div>
-    </main>
 
-    <footer class="composer-area">
-      <div class="composer-wrapper">
-        <textarea id="input" placeholder="Ask anything..." rows="1"></textarea>
-        <button id="send" aria-label="Send message">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <line x1="22" y1="2" x2="11" y2="13"></line>
-            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      <div class="sidebar-search">
+        <input type="text" id="conv-search" placeholder="Search conversations…" aria-label="Search conversations" />
+      </div>
+
+      <div class="conv-list" id="conv-list"></div>
+
+      <div class="sidebar-divider"></div>
+
+      <div class="sidebar-footer">
+        <button id="dashboard-btn" onclick="window.open('/dashboard','_blank')" aria-label="Dashboard">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round">
+            <rect x="3" y="3" width="7" height="7" />
+            <rect x="14" y="3" width="7" height="7" />
+            <rect x="14" y="14" width="7" height="7" />
+            <rect x="3" y="14" width="7" height="7" />
+          </svg>
+          Dash
+        </button>
+        <button id="theme-toggle-btn" aria-label="Toggle theme">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round">
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+          </svg>
+          Theme
+        </button>
+        <button id="settings-open-btn" aria-label="Settings">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.32 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          Config
+        </button>
+      </div>
+    </aside>
+
+    <!-- ── Main Chat ── -->
+    <div class="main">
+      <header class="chat-header">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <button class="icon-btn mobile-menu" id="menu-btn" aria-label="Menu">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <span class="title" id="chat-title">New conversation</span>
+        </div>
+        <div class="actions">
+          <button class="icon-btn" id="citations-toggle-btn" aria-label="Toggle sources">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+            </svg>
+            Sources
+          </button>
+        </div>
+      </header>
+
+      <div class="messages" id="messages">
+        <!-- Welcome state -->
+        <div class="welcome" id="welcome">
+          <div class="welcome-logo">
+            <!-- Pulsing rings -->
+            <div class="welcome-ring"></div>
+            <div class="welcome-ring"></div>
+            <div class="welcome-ring"></div>
+            <!-- Logo core -->
+            <div class="welcome-logo-inner">
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.95)"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+              </svg>
+            </div>
+          </div>
+
+          <h2>How can I help you today?</h2>
+          <p>Ask anything — answers are grounded in your documents with full source citations.</p>
+
+          <div class="welcome-chips">
+            <button class="chip"
+              onclick="document.getElementById('input').value='Summarize the latest documents';document.getElementById('input').dispatchEvent(new Event('input'));">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+              </svg>
+              Summarize docs
+            </button>
+            <button class="chip"
+              onclick="document.getElementById('input').value='What are the key topics covered?';document.getElementById('input').dispatchEvent(new Event('input'));">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Key topics
+            </button>
+            <button class="chip"
+              onclick="document.getElementById('input').value='Compare the main approaches discussed';document.getElementById('input').dispatchEvent(new Event('input'));">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+              Compare approaches
+            </button>
+            <button class="chip"
+              onclick="document.getElementById('input').value='What insights can you draw from the data?';document.getElementById('input').dispatchEvent(new Event('input'));">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+              Draw insights
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Composer -->
+      <div class="composer">
+        <div class="composer-inner">
+          <textarea id="input" placeholder="Ask anything…" rows="1" aria-label="Message input"></textarea>
+          <button class="send-btn" id="send-btn" aria-label="Send message" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+          </button>
+        </div>
+        <div class="composer-footer">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" style="opacity:.5;">
+            <circle cx="12" cy="12" r="10" />
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+          </svg>
+          Vela v0.2.0 &middot; AI-grounded answers with source citations
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Citations Panel ── -->
+    <aside class="citations-panel collapsed" id="citations-panel">
+      <div class="citations-header">
+        <span class="citations-label">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--indigo-bright)" stroke-width="2"
+            stroke-linecap="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+          Sources
+        </span>
+        <button class="icon-btn" id="citations-close-btn" aria-label="Close sources" style="padding:5px 8px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
           </svg>
         </button>
       </div>
-    </footer>
+      <div class="citations-body" id="citations-body"></div>
+    </aside>
   </div>
-  <div id="settings-modal" class="modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2>Settings</h2>
-        <button class="close-btn">&times;</button>
+
+  <!-- ── Settings Modal ── -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal">
+      <h3>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--indigo-bright)" stroke-width="2"
+          stroke-linecap="round">
+          <circle cx="12" cy="12" r="3" />
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.32 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+        Configuration
+      </h3>
+
+      <label for="s-hits">Vespa Hits</label>
+      <input type="number" id="s-hits" value="5" min="1" max="50" />
+
+      <label for="s-k">Top-K Chunks per Hit</label>
+      <input type="number" id="s-k" value="3" min="1" max="20" />
+
+      <label for="s-query-k">Query Variations</label>
+      <input type="number" id="s-query-k" value="3" min="0" max="10" />
+
+      <label for="s-temp">Temperature: <span id="s-temp-val"
+          style="color:var(--indigo-bright);font-weight:700;">0.3</span></label>
+      <input type="range" id="s-temp" min="0" max="1" step="0.1" value="0.3" />
+
+      <div class="toggle-row">
+        <span>Multi-query expansion</span>
+        <div class="toggle on" id="t-multiquery" role="checkbox" aria-checked="true"></div>
       </div>
-      <div class="modal-body">
-        <div class="form-group">
-          <label for="hits">Hits (Vespa results)</label>
-          <input type="number" id="hits" value="5" min="1" max="50">
-        </div>
-        <div class="form-group">
-          <label for="k">Top-K Chunks (per hit)</label>
-          <input type="number" id="k" value="3" min="1" max="20">
-        </div>
-        <div class="form-group">
-          <label for="query_k">Query Variations</label>
-          <input type="number" id="query_k" value="3" min="0" max="10">
-        </div>
+      <div class="toggle-row">
+        <span>Streaming responses</span>
+        <div class="toggle on" id="t-streaming" role="checkbox" aria-checked="true"></div>
       </div>
-      <div class="modal-footer">
-        <button id="save-settings" class="primary-btn">Save</button>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" id="settings-cancel-btn">Cancel</button>
+        <button class="btn-primary" id="settings-save-btn">Save changes</button>
       </div>
     </div>
   </div>
+
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
   <script src="/static/chat.js"></script>

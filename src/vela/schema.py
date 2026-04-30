@@ -33,6 +33,11 @@ class VespaSchema:
                     indexing=["attribute", "summary"],
                 ),
                 Field(
+                    name="tenant_id",
+                    type="string",
+                    indexing=["attribute", "summary"],
+                ),
+                Field(
                     name="content",
                     type="string",
                     indexing=["index", "summary"],

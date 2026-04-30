@@ -1,0 +1,13 @@
+# Vela evaluation test set
+# Run with: vela eval --config configs/eval.yaml
+test_cases:
+  - question: "What is Vespa?"
+    expected_answer: "Vespa is a fully featured search engine and vector database."
+    expected_sources:
+      - "https://vespa.ai/"
+  - question: "How does ranking work in Vespa?"
+    expected_answer: "Vespa uses a multi-phase ranking approach with first-phase and second-phase ranking expressions."
+    expected_sources:
+      - "https://docs.vespa.ai/en/ranking.html"
+  - question: "What embedding models are supported?"
+    expected_answer: "Vela supports any SentenceTransformer model for embedding generation."

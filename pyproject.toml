@@ -3,11 +3,11 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "nyrag"
-version = "0.0.7"
-description = "nyrag"
+name = "vela"
+version = "0.2.0"
+description = "Vela — Navigate your knowledge."
 readme = "README.md"
-requires-python = "==3.10"
+requires-python = ">=3.10"
 authors = [
     { name = "abhishek" }
 ]
@@ -19,7 +19,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Topic :: Scientific/Engineering :: Artificial Intelligence"
 ]
-keywords = ["nyrag"]
+keywords = ["vela"]
 dependencies = [
     "loguru==0.7.3",
     "rich>=13.0.0",
@@ -37,6 +37,19 @@ dependencies = [
     "jinja2>=3.1.0",
     "openai>=2.9.0",
     "vespacli>=8.620.35",
+    "numpy>=1.26.0",
+    "redis>=5.0.0",
+    "python-jose[cryptography]>=3.3.0",
+    "passlib[bcrypt]>=1.7.4",
+    "prometheus-client>=0.21.0",
+    "prometheus-fastapi-instrumentator>=7.0.0",
+    "opentelemetry-api>=1.25.0",
+    "opentelemetry-sdk>=1.25.0",
+    "opentelemetry-exporter-otlp-proto-grpc>=1.25.0",
+    "apscheduler>=3.10.0",
+    "watchfiles>=0.21.0",
+    "python-dotenv>=1.0.0",
+    "slowapi>=0.1.9",
 ]
 
 [project.optional-dependencies]
@@ -45,17 +58,18 @@ dev = [
     "isort>=5.13.0",
     "flake8>=7.0.0",
     "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
 ]
 
 [project.scripts]
-nyrag = "nyrag.cli:main"
+vela = "vela.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/abhishekkrthakur/nyrag"
-Issues = "https://github.com/abhishekkrthakur/nyrag/issues"
+Homepage = "https://github.com/abhishekkrthakur/vela"
+Issues = "https://github.com/abhishekkrthakur/vela/issues"
 
 [tool.setuptools.package-data]
-nyrag = ["static/*", "templates/*"]
+vela = ["static/*", "templates/*"]
 
 [tool.isort]
 ensure_newline_before_comments = true

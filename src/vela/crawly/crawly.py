@@ -15,7 +15,7 @@ from scrapy.signalmanager import dispatcher
 from scrapy.spiders import CrawlSpider, Rule
 from scrapy.utils.log import configure_logging
 
-from nyrag.logger import logger
+from vela.logger import logger
 
 from .user_agents import get_user_agent
 
@@ -43,9 +43,11 @@ class Crawly(CrawlSpider):
         strict_mode: bool = False,  # New parameter
         processed_urls: Optional[set] = None,  # New parameter for resume
         feeder_callback: Optional[callable] = None,  # New parameter for Vespa feeding
+        incremental: bool = False,
         *args,
         **kwargs,
     ):
+        self.incremental = incremental
         self.processed_urls = processed_urls if processed_urls else set()
 
         # Handle single URL or list of URLs
@@ -205,13 +207,31 @@ class Crawly(CrawlSpider):
         # Feed to Vespa if feeder callback is provided
         if self.feeder_callback and markdown_content:
             try:
-                self.feeder_callback(
-                    {
-                        "loc": response.url,
-                        "content": markdown_content,
-                        "title": title,
-                    }
-                )
+                if getattr(self, "incremental", False):
+                    from vela.crawl_state import CrawlStateStore, content_hash
+                    store = CrawlStateStore()
+                    doc_hash = content_hash(markdown_content)
+                    status, _ = store.determine_action(response.url, doc_hash)
+                    
+                    if status != "unchanged":
+                        self.feeder_callback(
+                            {
+                                "loc": response.url,
+                                "content": markdown_content,
+                                "title": title,
+                            }
+                        )
+                        store.upsert(response.url, doc_hash, f"doc::{response.url}", status)
+                    else:
+                        logger.info(f"Skipping unchanged page: {response.url}")
+                else:
+                    self.feeder_callback(
+                        {
+                            "loc": response.url,
+                            "content": markdown_content,
+                            "title": title,
+                        }
+                    )
             except Exception as e:
                 logger.error(f"Failed to feed {response.url} to Vespa: {e}")
 
@@ -231,6 +251,7 @@ def crawl_web(
     resume=False,  # New parameter for resume
     processed_urls=None,  # New parameter for resume
     feeder_callback=None,  # New parameter for Vespa feeding
+    incremental=False,  # New parameter for incremental
 ):
     configure_logging(install_root_handler=False)
 
@@ -309,5 +330,6 @@ def crawl_web(
         custom_user_agent=custom_user_agent,
         processed_urls=(processed_urls if resume else set()),  # Pass processed URLs if resuming
         feeder_callback=feeder_callback,  # Pass feeder callback
+        incremental=incremental,
     )
     process.start()

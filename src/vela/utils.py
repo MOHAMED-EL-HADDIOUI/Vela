@@ -8,7 +8,8 @@ DEFAULT_LOCAL_PORT = 8080
 DEFAULT_CLOUD_PORT = 443
 DEFAULT_CLOUD_CERT_NAME = "data-plane-public-cert.pem"
 DEFAULT_CLOUD_KEY_NAME = "data-plane-private-key.pem"
-DEFAULT_EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+# Pinned to specific revision for determinism (AI-02)
+DEFAULT_EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2@e4ce9877abf3edfe10b0d82785e83bdcb973e22e"
 DEFAULT_EMBEDDING_DIM = 384
 
 
@@ -17,7 +18,7 @@ def _truthy_env(value: str) -> bool:
 
 
 def is_vespa_cloud(vespa_url: str) -> bool:
-    local_env = os.getenv("NYRAG_LOCAL")
+    local_env = os.getenv("VELA_LOCAL")
     if local_env is not None:
         return not _truthy_env(local_env)
     return (vespa_url or "").strip().lower().startswith("https://")

@@ -7,8 +7,8 @@ from typing import Any, Optional
 
 from vespa.package import ApplicationPackage
 
-from nyrag.logger import console, logger
-from nyrag.utils import _truthy_env
+from vela.logger import console, logger
+from vela.utils import _truthy_env
 
 
 _CLUSTER_REMOVAL_ALLOWLIST_TOKEN = "content-cluster-removal"
@@ -37,18 +37,18 @@ def _confirm_cluster_removal(message: str, *, until: date) -> bool:
     Return True if it's OK to deploy with `content-cluster-removal` override.
 
     Behavior:
-    - If `NYRAG_VESPA_ALLOW_CONTENT_CLUSTER_REMOVAL` is truthy: auto-allow.
+    - If `VELA_VESPA_ALLOW_CONTENT_CLUSTER_REMOVAL` is truthy: auto-allow.
     - If stdin isn't interactive: auto-deny.
     - Otherwise, ask the user.
     """
-    if _truthy_env(os.getenv("NYRAG_VESPA_ALLOW_CONTENT_CLUSTER_REMOVAL", "")):
-        logger.warning("NYRAG_VESPA_ALLOW_CONTENT_CLUSTER_REMOVAL=1 set; proceeding with content cluster removal.")
+    if _truthy_env(os.getenv("VELA_VESPA_ALLOW_CONTENT_CLUSTER_REMOVAL", "")):
+        logger.warning("VELA_VESPA_ALLOW_CONTENT_CLUSTER_REMOVAL=1 set; proceeding with content cluster removal.")
         return True
 
     if not sys.stdin.isatty():
         logger.warning(
             "Vespa deploy requires 'content-cluster-removal' override, but stdin is not interactive. "
-            "Set NYRAG_VESPA_ALLOW_CONTENT_CLUSTER_REMOVAL=1 to proceed."
+            "Set VELA_VESPA_ALLOW_CONTENT_CLUSTER_REMOVAL=1 to proceed."
         )
         return False
 
@@ -158,14 +158,14 @@ def deploy_app_package(
     Deploy the application package using pyvespa deployments.
 
     Deployment selection:
-    - If `NYRAG_LOCAL` is set:
+    - If `VELA_LOCAL` is set:
       - truthy => start local Vespa via `VespaDocker`
       - falsy  => deploy to `VespaCloud`
-    - If `NYRAG_LOCAL` is not set:
+    - If `VELA_LOCAL` is not set:
       - if `VESPA_CLOUD_TENANT` or `VESPA_CLOUD_APPLICATION` is set => `VespaCloud`
       - else => `VespaDocker`
     """
-    local_env = os.getenv("NYRAG_LOCAL")
+    local_env = os.getenv("VELA_LOCAL")
     if local_env is not None:
         mode = "docker" if _truthy_env(local_env) else "cloud"
     else:
@@ -187,7 +187,7 @@ def deploy_app_package(
             if mode == "docker":
                 from vespa.deployment import VespaDocker  # type: ignore
 
-                image = os.getenv("NYRAG_VESPA_DOCKER_IMAGE", "vespaengine/vespa:latest")
+                image = os.getenv("VELA_VESPA_DOCKER_IMAGE", "vespaengine/vespa:latest")
                 logger.info(f"Deploying with VespaDocker (image={image})")
 
                 import inspect

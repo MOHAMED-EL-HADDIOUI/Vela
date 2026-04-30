@@ -138,3 +138,9 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+.vela/
+scratch/
+certs/
+*.pem
+*.key
+*.crt

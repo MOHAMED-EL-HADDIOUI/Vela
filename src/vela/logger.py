@@ -1,4 +1,4 @@
-"""Custom logger for nyrag using rich library."""
+"""Custom logger for vela using rich library."""
 
 import logging
 from typing import Optional
@@ -25,10 +25,10 @@ custom_theme = Theme(
 console = Console(theme=custom_theme, stderr=True)
 
 
-class NyragLogger:
+class VelaLogger:
     """Custom logger wrapper with rich formatting."""
 
-    def __init__(self, name: str = "nyrag", level: str = "INFO"):
+    def __init__(self, name: str = "vela", level: str = "INFO"):
         """Initialize the logger.
 
         Args:
@@ -98,7 +98,7 @@ class NyragLogger:
 
 
 # Global logger instance
-logger = NyragLogger()
+logger = VelaLogger()
 
 
 def set_log_level(level: str):
@@ -110,15 +110,15 @@ def set_log_level(level: str):
     logger.logger.setLevel(getattr(logging, level.upper()))
 
 
-def get_logger(name: Optional[str] = None) -> NyragLogger:
+def get_logger(name: Optional[str] = None) -> VelaLogger:
     """Get a logger instance.
 
     Args:
         name: Optional logger name. If None, returns the global logger.
 
     Returns:
-        NyragLogger instance
+        VelaLogger instance
     """
     if name is None:
         return logger
-    return NyragLogger(name)
+    return VelaLogger(name)

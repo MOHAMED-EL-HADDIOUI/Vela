@@ -1,246 +1,103 @@
-# NyRAG
+# ⛵ Vela v2.0
 
-NyRAG (pronounced as knee-RAG) is a simple tool for building RAG applications by crawling websites or processing documents, then deploying to Vespa for hybrid search with an integrated chat UI.
+> **Navigate your knowledge with Precision and Style.**
 
+Vela is a production-grade, open-source RAG (Retrieval-Augmented Generation) platform. It transforms monolithic document silos and websites into high-performance, hybrid-search knowledge bases powered by **Vespa**. 
 
-## How It Works
-
-When a user asks a question, NyRAG performs a multi-stage retrieval process:
-
-1. **Query Enhancement**: An LLM generates additional search queries based on the user's question and initial context to improve retrieval coverage
-2. **Embedding Generation**: Each query is converted to embeddings using the configured SentenceTransformer model
-3. **Vespa Search**: Queries are executed against Vespa using nearestNeighbor search with the `best_chunk_score` ranking profile to find the most relevant document chunks
-4. **Chunk Fusion**: Results from all queries are aggregated, deduplicated, and ranked by score to select the top-k most relevant chunks
-5. **Answer Generation**: The retrieved context is sent to an LLM (via OpenRouter) which generates a grounded answer based only on the provided chunks
-
-This multi-query RAG approach with chunk-level retrieval ensures answers are comprehensive and grounded in your actual content, whether from crawled websites or processed documents.
-
-
-## Installation
-
-```bash
-pip install nyrag
-```
-
-We recommend `uv`:
-
-```bash
-uv init --python 3.10
-uv venv
-uv sync
-source .venv/bin/activate
-uv pip install -U nyrag
-```
-
-For development:
-
-```bash
-git clone https://github.com/MOHAMED-EL-HADDIOUI/NyRAG.git
-cd NyRAG
-pip install -e .
-```
-
-## Quick Start
-
-nyrag operates in two deployment modes (**Local** or **Cloud**) and two data modes (**Web** or **Docs**):
-
-| Deployment | Data Mode | Description |
-|------------|-----------|-------------|
-| Local | Web | Crawl websites → Local Vespa Docker |
-| Local | Docs | Process documents → Local Vespa Docker |
-| Cloud | Web | Crawl websites → Vespa Cloud |
-| Cloud | Docs | Process documents → Vespa Cloud |
+Vela v2.0 introduces the **Luminous Obsidian** design system—a premium, multi-platform interface optimized for web, desktop, and mobile.
 
 ---
 
-## Local Mode
+## ✨ Key Features
 
-Runs Vespa in a local Docker container. Great for development and testing.
-
-### Web Crawling (Local)
-
-```bash
-export NYRAG_LOCAL=1
-
-nyrag --config configs/example.yml
-```
-
-Example config for web crawling:
-
-```yaml
-name: mywebsite
-mode: web
-start_loc: https://example.com/
-exclude:
-  - https://example.com/admin/*
-  - https://example.com/private/*
-
-crawl_params:
-  respect_robots_txt: true
-  follow_subdomains: true
-  user_agent_type: chrome
-
-rag_params:
-  embedding_model: sentence-transformers/all-MiniLM-L6-v2
-  chunk_size: 1024
-  chunk_overlap: 50
-```
-
-### Document Processing (Local)
-
-```bash
-export NYRAG_LOCAL=1
-
-nyrag --config configs/doc_example.yml
-```
-
-Example config for document processing:
-
-```yaml
-name: mydocs
-mode: docs
-start_loc: /path/to/documents/
-exclude:
-  - "*.csv"
-
-doc_params:
-  recursive: true
-  file_extensions:
-    - .pdf
-    - .docx
-    - .txt
-    - .md
-
-rag_params:
-  embedding_model: sentence-transformers/all-mpnet-base-v2
-  chunk_size: 512
-  chunk_overlap: 50
-```
-
-### Chat UI (Local)
-
-After crawling/processing is complete:
-
-```bash
-export NYRAG_CONFIG=configs/example.yml
-export OPENROUTER_API_KEY=your-api-key
-export OPENROUTER_MODEL=openai/gpt-5.1
-
-uvicorn nyrag.api:app --host 0.0.0.0 --port 8000
-```
-
-Open http://localhost:8000/chat
+*   **🎨 Vela 2.0 Design System**: A stunning, glassmorphism-based UI featuring an ultra-modern dark mode, smooth animations, and a premium "Deep Space" aesthetic.
+*   **📱 Multi-Platform Excellence**: 
+    *   **PWA Ready**: Installable on Desktop and Mobile.
+    *   **Mobile-First UX**: Native-feel swipe gestures and context-aware input handling.
+*   **📊 Intelligence Dashboard**: Real-time evaluation of retrieval quality (Precision@K) and answer faithfulness using LLM-as-a-judge.
+*   **⚡ Production-Hardened Engine**:
+    *   **Modular Architecture**: Domain-driven design for high scalability.
+    *   **Graceful Degradation**: Robust handling of Vespa timeouts and LLM rate limits.
+    *   **Semantic Caching**: Ultra-fast response times for recurring questions.
+*   **🏗️ Flexible Data Modes**:
+    *   **Web Mode**: Incremental crawler with robots.txt respect and state management.
+    *   **Docs Mode**: Recursive processing of PDFs, Docs, Markdown, and more.
 
 ---
 
-## Cloud Mode
+## 🚀 Quick Start
 
-Deploys to Vespa Cloud for production use.
-
-### Web Crawling (Cloud)
+### 1. Installation
 
 ```bash
-export NYRAG_LOCAL=0
-export VESPA_CLOUD_TENANT=your-tenant
-
-nyrag --config configs/example.yml
+pip install vela
 ```
 
-### Document Processing (Cloud)
+### 2. Crawl and Process
+
+Define a config (e.g., `configs/my_docs.yml`) and run:
 
 ```bash
-export NYRAG_LOCAL=0
-export VESPA_CLOUD_TENANT=your-tenant
-
-nyrag --config configs/doc_example.yml
+# Process documents and feed to local Vespa
+export VELA_LOCAL=1
+vela --config configs/my_docs.yml
 ```
 
-### Chat UI (Cloud)
+### 3. Launch the Chat OS
 
-After crawling/processing is complete:
+Launch the premium interface with your LLM of choice:
 
 ```bash
-export NYRAG_CONFIG=configs/example.yml
-export VESPA_URL="https://<your-endpoint>.z.vespa-app.cloud"
-export OPENROUTER_API_KEY=your-api-key
-export OPENROUTER_MODEL=openai/gpt-5.1
+export OPENROUTER_API_KEY=your_key
+export VELA_CONFIG=configs/my_docs.yml
 
-uvicorn nyrag.api:app --host 0.0.0.0 --port 8000
+uvicorn vela.api:app --host 0.0.0.0 --port 9000
 ```
-
-Open http://localhost:8000/chat
+Open **`http://localhost:9000`** to experience Vela 2.0.
 
 ---
 
-## Configuration Reference
+## 📈 Evaluation & Performance
 
-### Web Mode Parameters (`crawl_params`)
+Vela includes a built-in evaluation framework to ensure your RAG pipeline is accurate.
 
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `respect_robots_txt` | bool | `true` | Respect robots.txt rules |
-| `aggressive_crawl` | bool | `false` | Faster crawling with more concurrent requests |
-| `follow_subdomains` | bool | `true` | Follow links to subdomains |
-| `strict_mode` | bool | `false` | Only crawl URLs matching start pattern |
-| `user_agent_type` | str | `chrome` | `chrome`, `firefox`, `safari`, `mobile`, `bot` |
-| `custom_user_agent` | str | `None` | Custom user agent string |
-| `allowed_domains` | list | `None` | Explicitly allowed domains |
+### Run Evaluator
+```bash
+vela eval --config configs/eval.yaml --api-url http://localhost:9000
+```
 
-### Docs Mode Parameters (`doc_params`)
-
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `recursive` | bool | `true` | Process subdirectories |
-| `include_hidden` | bool | `false` | Include hidden files |
-| `follow_symlinks` | bool | `false` | Follow symbolic links |
-| `max_file_size_mb` | float | `None` | Max file size in MB |
-| `file_extensions` | list | `None` | Only process these extensions |
-
-### RAG Parameters (`rag_params`)
-
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `embedding_model` | str | `sentence-transformers/all-MiniLM-L6-v2` | Embedding model |
-| `embedding_dim` | int | `384` | Embedding dimension |
-| `chunk_size` | int | `1024` | Chunk size for text splitting |
-| `chunk_overlap` | int | `50` | Overlap between chunks |
-| `distance_metric` | str | `angular` | Distance metric |
-| `max_tokens` | int | `8192` | Max tokens per document |
+### Intelligence Dashboard
+Access the dashboard at `/dashboard` to view:
+*   **Precision@K Trends**: How well Vespa is retrieving relevant chunks.
+*   **Answer Faithfulness**: Scoring how accurately the AI uses the provided context.
+*   **Latency P95/P50**: Real-time monitoring of response speeds.
 
 ---
 
-## Environment Variables
+## 🛠️ Architecture
 
-### Deployment Mode
-
-| Variable | Description |
-|----------|-------------|
-| `NYRAG_LOCAL` | `1` for local Docker, `0` for Vespa Cloud |
-
-### Local Mode
-
-| Variable | Description |
-|----------|-------------|
-| `NYRAG_VESPA_DOCKER_IMAGE` | Docker image (default: `vespaengine/vespa:latest`) |
-
-### Cloud Mode
-
-| Variable | Description |
-|----------|-------------|
-| `VESPA_CLOUD_TENANT` | Your Vespa Cloud tenant |
-| `VESPA_CLOUD_APPLICATION` | Application name (optional) |
-| `VESPA_CLOUD_INSTANCE` | Instance name (default: `default`) |
-| `VESPA_CLOUD_API_KEY_PATH` | Path to API key file |
-| `VESPA_CLIENT_CERT` | Path to mTLS certificate |
-| `VESPA_CLIENT_KEY` | Path to mTLS private key |
-
-### Chat UI
-
-| Variable | Description |
-|----------|-------------|
-| `NYRAG_CONFIG` | Path to config file |
-| `VESPA_URL` | Vespa endpoint URL (optional for local, required for cloud) |
-| `OPENROUTER_API_KEY` | OpenRouter API key for LLM |
-| `OPENROUTER_MODEL` | LLM model (e.g., `openai/gpt-4o`) |
+Vela is built for the modern AI stack:
+*   **Orchestration**: FastAPI (Asynchronous & Modular)
+*   **Vector Database**: Vespa (Big Data Serving Engine)
+*   **LLM Provider**: OpenRouter (Unified API for GPT-4, Claude, Gemini)
+*   **Embeddings**: SentenceTransformers (Local Execution)
+*   **Frontend**: Vanilla JS + CSS (Luminous Obsidian Design System)
 
 ---
+
+## 🔐 Multi-Tenant Security
+
+Vela is built for enterprise use cases:
+*   **JWT Authentication**: Secure every endpoint with industry-standard tokens.
+*   **Tenant Isolation**: Automatic YQL filtering ensures users only search data they have permission to access.
+*   **Namespace Doc IDs**: Global document IDs are automatically namespaced by tenant ID.
+
+---
+
+## 🤝 Contributing
+
+We welcome contributions! Please see our [Development Guide](CONTRIBUTING.md) for architecture details and setup instructions.
+
+---
+
+**[Vela](https://github.com/MOHAMED-EL-HADDIOUI/Vela)** &middot; Navigate your knowledge.

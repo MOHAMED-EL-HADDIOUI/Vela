@@ -28,7 +28,7 @@ class DocParams(BaseModel):
 
 
 class Config(BaseModel):
-    """Configuration model for nyrag."""
+    """Configuration model for vela."""
 
     name: str
     mode: Literal["web", "docs"]
@@ -71,17 +71,17 @@ class Config(BaseModel):
         return self.get_output_path() / "app"
 
     def get_schema_name(self) -> str:
-        """Get the schema name in format nyragPROJECTNAME (lowercase alphanumeric only)."""
+        """Get the schema name in format velaPROJECTNAME (lowercase alphanumeric only)."""
         # Remove hyphens, underscores, and convert to lowercase for valid Vespa schema name
         clean_name = self.name.replace("-", "").replace("_", "").lower()
-        return f"nyrag{clean_name}"
+        return f"vela{clean_name}"
 
     def get_app_package_name(self) -> str:
         """Get a valid application package name (lowercase, no hyphens, max 20 chars)."""
         # Remove hyphens and convert to lowercase
         clean_name = self.name.replace("-", "").replace("_", "").lower()
-        # Prefix with nyrag and limit to 20 characters
-        app_name = f"nyrag{clean_name}"[:20]
+        # Prefix with vela and limit to 20 characters
+        app_name = f"vela{clean_name}"[:20]
         return app_name
 
     def get_schema_params(self) -> Dict[str, Any]:
