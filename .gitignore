@@ -112,8 +112,11 @@ celerybeat.pid
 # SageMath parsed files
 *.sage.py
 
-# Environments
+# Environments and local secrets
 .env
+.env.*
+!.env.example
+!.env.*.example
 .venv
 env/
 venv/
